@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix Transpose Calculator </title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(120deg, #3a7bd5, #3a6073);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+    }
+    h1 {
+        margin-bottom: 10px;
+        text-shadow: 1px 1px 3px #000;
+    }
+    .input-section, .matrix-section, .result-section {
+        background: rgba(255,255,255,0.1);
+        padding: 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        width: 90%;
+        max-width: 500px;
+    }
+    label {
+        font-weight: bold;
+    }
+    input[type="number"] {
+        padding: 5px;
+        margin: 5px 0;
+        border-radius: 5px;
+        border: none;
+        width: 80px;
+    }
+    .matrix-grid {
+        display: grid;
+        gap: 5px;
+        margin-top: 10px;
+    }
+    .matrix-grid input {
+        text-align: center;
+        width: 60px;
+        height: 30px;
+        border-radius: 5px;
+        border: none;
+        font-size: 1rem;
+    }
+    button {
+        margin-top: 10px;
+        padding: 8px 16px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 5px;
+        background: #ff9800;
+        color: white;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    button:hover {
+        background: #e68900;
+    }
+    table {
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    td {
+        border: 1px solid white;
+        padding: 8px 12px;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+<h1>Matrix Transpose Calculator</h1>
+
+<div class="input-section">
+    <label>Rows: </label>
+    <input type="number" id="rows" min="1" max="10">
+    <label>Columns: </label>
+    <input type="number" id="cols" min="1" max="10">
+    <br>
+    <button onclick="generateMatrixInputs()">Generate Matrix</button>
+</div>
+
+<div class="matrix-section" id="matrixSection" style="display:none;">
+    <h3>Enter Matrix Elements:</h3>
+    <div id="matrixInputs" class="matrix-grid"></div>
+    <button onclick="calculateTranspose()">Find Transpose</button>
+</div>
+
+<div class="result-section" id="resultSection" style="display:none;">
+    <h3>Transpose Matrix:</h3>
+    <div id="transposeOutput"></div>
+</div>
+
+<script>
+    // Function to dynamically create input boxes for the matrix
+    function generateMatrixInputs() {
+        const rows = parseInt(document.getElementById("rows").value);
+        const cols = parseInt(document.getElementById("cols").value);
+
+        if (!rows || !cols || rows <= 0 || cols <= 0) {
+            alert("Please enter valid rows and columns.");
+            return;
+        }
+
+        const matrixInputs = document.getElementById("matrixInputs");
+        matrixInputs.innerHTML = ""; // Clear old inputs
+        matrixInputs.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+
+        for (let i = 0; i < rows * cols; i++) {
+            let input = document.createElement("input");
+            input.type = "number";
+            input.placeholder = `a${Math.floor(i/cols)+1}${(i%cols)+1}`;
+            matrixInputs.appendChild(input);
+        }
+
+        document.getElementById("matrixSection").style.display = "block";
+        document.getElementById("resultSection").style.display = "none";
+    }
+
+    // Function to calculate transpose
+    function calculateTranspose() {
+        const rows = parseInt(document.getElementById("rows").value);
+        const cols = parseInt(document.getElementById("cols").value);
+        const inputs = document.querySelectorAll("#matrixInputs input");
+
+        let matrix = [];
+        let index = 0;
+
+        // Fill the original matrix
+        for (let i = 0; i < rows; i++) {
+            matrix[i] = [];
+            for (let j = 0; j < cols; j++) {
+                const value = inputs[index].value;
+                if (value === "") {
+                    alert("Please fill all matrix elements.");
+                    return;
+                }
+                matrix[i][j] = Number(value);
+                index++;
+            }
+        }
+
+        // Compute transpose
+        let transpose = [];
+        for (let i = 0; i < cols; i++) {
+            transpose[i] = [];
+            for (let j = 0; j < rows; j++) {
+                transpose[i][j] = matrix[j][i];
+            }
+        }
+
+        // Display transpose
+        const outputDiv = document.getElementById("transposeOutput");
+        outputDiv.innerHTML = createTableHTML(transpose);
+        document.getElementById("resultSection").style.display = "block";
+    }
+
+    // Function to create HTML table from 2D array
+    function createTableHTML(arr) {
+        let html = "<table>";
+        arr.forEach(row => {
+            html += "<tr>";
+            row.forEach(cell => {
+                html += `<td>${cell}</td>`;
+            });
+            html += "</tr>";
+        });
+        html += "</table>";
+        return html;
+    }
+</script>
+
+</body>
+</html>
